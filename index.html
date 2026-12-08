@@ -257,7 +257,7 @@ const T = {
       libTitle:"Bibliothèque de modèles",libSub:"Partagée avec toute l'équipe. Les modifications sont enregistrées immédiatement.",
       brand:"Marque",type:"Type",addModel:"Ajouter",filter:"Filtrer…",all:"Tous",confDelM:"Supprimer",models:"modèles",dupM:"Ce modèle existe déjà.",
       smokeQ:"{m} est une machine à fumée ?\nOK = Fumée · Annuler = Lumière",err:"Erreur",
-      seed:"La bibliothèque est vide. Charger la liste de départ ({n} modèles issus des EQ lists 2025-2026) ?",seedBtn:"Charger la liste de départ"},
+      seed:"La bibliothèque est vide. Charger la liste de départ ({n} modèles issus des EQ lists 2025-2026) ?",seedBtn:"Charger la liste de départ",ctrlTitle:"Contrôles / logiciels",ctrlSub:"Proposés dans la colonne Contrôle / Logiciel de chaque fiche.",ctrlSeed:"Charger GrandMA2 / GrandMA3 (+ TBC)"},
   en:{home:"EQ Lists",lib:"Library",save:"Save",freeze:"Freeze as",print:"PDF / Print",draft:"Draft",draftTag:"DRAFT",
       saved:"Saved",unsaved:"Unsaved changes",saving:"Saving…",ro:"Read only",
       homeSub:"EQ lists are linked to projects in the referentiel. “Save” stores the draft, “Freeze” creates a locked version.",
@@ -284,7 +284,7 @@ const T = {
       libTitle:"Model library",libSub:"Shared with the whole team. Changes are saved immediately.",
       brand:"Brand",type:"Type",addModel:"Add",filter:"Filter…",all:"All",confDelM:"Delete",models:"models",dupM:"This model already exists.",
       smokeQ:"Is {m} a smoke machine?\nOK = Smoke · Cancel = Lights",err:"Error",
-      seed:"The library is empty. Load the starter list ({n} models from the 2025-2026 EQ lists)?",seedBtn:"Load starter list"}
+      seed:"The library is empty. Load the starter list ({n} models from the 2025-2026 EQ lists)?",seedBtn:"Load starter list",ctrlTitle:"Controls / software",ctrlSub:"Suggested in the Control / Software column of each sheet.",ctrlSeed:"Load GrandMA2 / GrandMA3 (+ TBC)"}
 };
 
 const DEFAULT_LIB = [
@@ -304,8 +304,9 @@ const DEFAULT_LIB = [
  ["Lyra","XA1000 BSWF IP","light"],["EK","Diamond Back","light"],["EK","Q48","light"],["Neozone","CM800Z","light"],["ACME","IP5","light"],
  ["Look Solutions","Viper 2.6","smoke"],["Look Solutions","Viper NT","smoke"],["Look Solutions","Unique 2.1","smoke"],["Look Solutions","Cobra","smoke"],["MDG","ATMe","smoke"],["Smoke Factory","Tour Hazer II","smoke"],
 ];
-const PMS = [["Felix Ward","+33768742633"],["Lucien Nicou","+33633801344"],["Pierre Dagba","+33787107114"]];
-const CONTROLS = ["GrandMA3","GrandMA3 TBC","GrandMA2","DMX","Astera Box","/"];
+const PMS = [["Felix Ward","+33768742633"],["Pierre Dagba","+33787107114"],["Lucien Nicou","+33633801344"],["Margot Asset","+33674381857"],["Priscille Rochefeuille","+33674789712"],["Aleksandra Ognjanov","+32491647032"]];
+const DEFAULT_CTRL = ["GrandMA3","GrandMA3 TBC","GrandMA2","GrandMA2 TBC"];
+const DEFAULT_CTL_VALUE = "GrandMA3 TBC";
 const DEFAULT_COLS = [{id:"model",k:"model",fixed:1},{id:"pos",k:"pos"},{id:"qty",k:"qty",fixed:1},{id:"mode",k:"mode"},{id:"ctl",k:"ctl"}];
 
 /* ---------- utilitaires ---------- */
@@ -360,11 +361,12 @@ async function firebaseApi(){
 }
 
 /* ---------- état ---------- */
-let PROJECTS={}, LIB={}, DOCS={};
+let PROJECTS={}, LIB={}, DOCS={}, CTRL={};
 let view="home", cur=null;   // cur = {id, meta, data, ver:null|n, dirty, baseUpdatedAt}
 let homeQ="", libQ="", libTy="";
 
 const full = x => `${x.b||""} ${x.m||""}`.trim();
+const ctrlList = () => Object.entries(CTRL).map(([id,x])=>({id,...x})).filter(x=>x.n).sort((a,b)=>a.n.localeCompare(b.n));
 const libList = () => Object.entries(LIB).map(([id,x])=>({id,...x}));
 const findLib = name => libList().find(x=>norm(full(x))===norm(name));
 const projLabel = (id,p) => `${p.nom}${p.client?" — "+p.client:""}`;
@@ -379,6 +381,7 @@ async function boot(){
   PROJECTS=(await api.get("referentiel/projects"))||{};
   fillProjDatalist();
   api.on(ROOT+"/library",v=>{LIB=v||{};buildBank();if(view==="lib")renderLib();if(view==="edit")updTotals();});
+  api.on(ROOT+"/controls",v=>{CTRL=v||{};buildBank();if(view==="lib")renderLib();});
   api.on(ROOT+"/docs",v=>{DOCS=v||{};if(view==="home")renderHome();onRemoteDoc();});
   go("home");
 }
@@ -464,7 +467,7 @@ function blankData(p){
   return {show:p?p.nom:"",location:"",client:p?(p.client||""):"",date:new Date().toISOString().slice(0,10),version:"",
           pms:["Felix Ward"],columns:clone(DEFAULT_COLS),sections:[{id:uid(),name:t("sec1"),mult:1,rows:[blankRow()]}]};
 }
-const blankRow = () => ({id:uid(),c:{ctl:"GrandMA3"}});
+const blankRow = () => ({id:uid(),c:{ctl:DEFAULT_CTL_VALUE}});
 async function createDoc(){
   const pr=projFromLabel($("#nProj").value); if(!pr){alert(t("projUnknown"));return;}
   const [pid,p]=pr, id=uid(), now=Date.now();
@@ -688,7 +691,7 @@ async function quickAdd(name){
 /* ═════════════ BIBLIOTHÈQUE ═════════════ */
 function buildBank(){
   $("#bank").innerHTML=libList().sort((a,b)=>full(a).localeCompare(full(b))).map(x=>`<option value="${esc(full(x))}">${t(x.ty)}</option>`).join("");
-  $("#ctl").innerHTML=CONTROLS.map(c=>`<option value="${c}">`).join("");
+  const cl=ctrlList(); $("#ctl").innerHTML=(cl.length?cl.map(x=>x.n):DEFAULT_CTRL).map(c=>`<option value="${esc(c)}">`).join("");
 }
 function renderLib(){
   const opt=sel=>`<option value="light"${sel==="light"?" selected":""}>${t("light")}</option><option value="smoke"${sel==="smoke"?" selected":""}>${t("smoke")}</option>`;
@@ -700,7 +703,11 @@ function renderLib(){
     <div class="tools"><input placeholder="${t("filter")}" value="${esc(libQ)}" oninput="libQ=this.value;renderLibBody()">
       <select style="width:auto;border:1px solid var(--line);border-radius:5px;padding:5px 8px" onchange="libTy=this.value;renderLibBody()"><option value="">${t("all")}</option>${opt(libTy)}</select>
       <span class="cnt" id="cnt"></span></div>
-    <table><thead><tr><th style="width:30%">${t("brand")}</th><th>${t("model")}</th><th style="width:18%">${t("type")}</th><th style="width:40px"></th></tr></thead><tbody id="libBody"></tbody></table>`;
+    <table><thead><tr><th style="width:30%">${t("brand")}</th><th>${t("model")}</th><th style="width:18%">${t("type")}</th><th style="width:40px"></th></tr></thead><tbody id="libBody"></tbody></table>
+    <h1 style="margin-top:40px">${t("ctrlTitle")}</h1><div class="sub">${t("ctrlSub")}</div>
+    ${ctrlList().length?"":`<div class="tools"><button onclick="seedCtrl()">${t("ctrlSeed")}</button></div>`}
+    <div class="lform" style="grid-template-columns:1fr auto"><input id="nc" placeholder="${t("ctl")}" onkeydown="if(event.key==='Enter')addCtrl()"><button onclick="addCtrl()">${t("addModel")}</button></div>
+    <table><tbody>${ctrlList().map(x=>`<tr><td><input value="${esc(x.n)}" onchange="api.set('${ROOT}/controls/${x.id}/n',this.value.trim())"></td><td style="width:40px"><button class="ib" title="${t("del2")}" onclick="delCtrl('${x.id}')">✕</button></td></tr>`).join("")}</tbody></table>`;
   renderLibBody();
 }
 function renderLibBody(){
@@ -720,10 +727,16 @@ async function addModel(){
 }
 function editM(id,k,v){api.set(`${ROOT}/library/${id}/${k}`,v.trim());}
 function delM(id){const x=LIB[id];if(x&&confirm(`${t("confDelM")} ${full(x)} ?`))api.set(`${ROOT}/library/${id}`,null);}
+async function addCtrl(){const n=$("#nc").value.trim();if(!n)return;
+  if(ctrlList().some(x=>norm(x.n)===norm(n))){alert(t("dupM"));return;}
+  await api.set(`${ROOT}/controls/${uid()}`,{n});}
+function delCtrl(id){const x=CTRL[id];if(x&&confirm(`${t("confDelM")} ${x.n} ?`))api.set(`${ROOT}/controls/${id}`,null);}
+async function seedCtrl(){const o={};DEFAULT_CTRL.forEach((n,i)=>o["c"+i]={n});await api.update(`${ROOT}/controls`,o);}
 async function seedLib(){
   if(!confirm(t("seed",{n:DEFAULT_LIB.length}))) return;
   const o={}; DEFAULT_LIB.forEach(([b,m,ty],i)=>o["d"+String(i).padStart(3,"0")]={b,m,ty});
   await api.update(`${ROOT}/library`,o);
+  if(!ctrlList().length) await seedCtrl();
 }
 
 boot();
