@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EQ Lists — Matiere Noire</title>
+<style>
+  :root{--ink:#111;--mut:#777;--line:#d9d9d9;--bg:#ececec;--acc:#e8ff5a;--err:#A63A2B}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif}
+  [hidden]{display:none!important}
+  .bar{position:sticky;top:0;z-index:10;background:#111;color:#fff;display:flex;gap:8px;align-items:center;padding:10px 20px;flex-wrap:wrap}
+  .tabs{display:flex;gap:2px;margin-right:auto;align-items:center}
+  .tab{background:none;border:0;color:#999;padding:6px 12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:12px;border-radius:5px}
+  .tab.on{color:#000;background:#fff}
+  .crumb{color:#ccc;font-size:12px;margin-left:8px;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  button{font:inherit;border:1px solid #444;background:#222;color:#fff;border-radius:5px;padding:6px 11px;cursor:pointer}
+  button:hover{background:#333}
+  button:disabled{opacity:.4;cursor:default}
+  button.pri{background:var(--acc);color:#000;border-color:var(--acc)}
+  .bar select{background:#222;color:#fff;border:1px solid #444;border-radius:5px;padding:5px 8px;width:auto}
+  .lang{display:flex;border:1px solid #444;border-radius:5px;overflow:hidden}
+  .lang button{border:0;border-radius:0;padding:6px 9px;background:#222;color:#888}
+  .lang button.on{background:#fff;color:#000}
+  .stat{font-size:11px;color:#aaa;min-width:120px;text-align:right}
+  .stat.dirty{color:var(--acc)}
+  .sheet{max-width:860px;margin:24px auto 80px;background:#fff;padding:40px 44px;box-shadow:0 2px 14px rgba(0,0,0,.08)}
+  .banner{max-width:860px;margin:16px auto -8px;background:#fff8d6;border:1px solid #eed97a;padding:8px 12px;border-radius:5px;font-size:12px;display:flex;gap:10px;align-items:center}
+  .banner button{background:#fff;color:#111;border-color:#bbb;padding:4px 9px}
+  input,select{font:inherit;color:inherit;border:0;border-bottom:1px dashed transparent;background:transparent;padding:2px 0;width:100%}
+  input:hover,input:focus,select:hover,select:focus{border-bottom-color:#bbb;outline:none}
+  input:disabled,select:disabled{color:inherit;-webkit-text-fill-color:inherit;opacity:1}
+  .ro input:hover{border-bottom-color:transparent}
+  /* accueil */
+  .home h1,.lib h1{margin:0 0 4px;font-size:20px;letter-spacing:.08em;text-transform:uppercase}
+  .sub{color:var(--mut);margin-bottom:16px}
+  .tools{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .tools input,.form input,.form select{border:1px solid var(--line);border-radius:5px;padding:6px 9px;background:#fff}
+  .tools input{width:240px}
+  .tools button,.form button,.lt{background:#fff;color:#111;border-color:#bbb}
+  .tools button:hover,.form button:hover,.lt:hover{background:#f1f1f1}
+  .tools .sp{margin-left:auto}
+  .form{display:grid;grid-template-columns:1.5fr 1fr auto auto;gap:8px;padding:12px;background:#f6f6f6;border-radius:6px;margin-bottom:18px;align-items:center}
+  .form label{grid-column:1/-1;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .pgrp{margin-top:18px}
+  .pgrp h3{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:flex;gap:8px;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:4px}
+  .pgrp h3 small{font-weight:400;color:var(--mut);text-transform:none;letter-spacing:0}
+  .st{font-size:9px;border:1px solid var(--line);border-radius:3px;padding:1px 5px;color:var(--mut);text-transform:uppercase}
+  .dl{display:grid;grid-template-columns:1fr 70px 190px auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid #f0f0f0}
+  .dl:hover{background:#fafafa}
+  .dl .t{font-weight:600;cursor:pointer}
+  .dl .m{color:var(--mut);font-size:11px}
+  .dl .b{display:flex;gap:4px}
+  .dl .b button{padding:3px 8px;font-size:11px}
+  .empty{color:var(--mut);padding:30px 0;text-align:center}
+  /* fiche */
+  .head{display:grid;grid-template-columns:1fr 1fr;gap:6px 32px;border-bottom:2px solid var(--ink);padding-bottom:14px}
+  .head .ttl{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .head h2{margin:0;font-size:22px;letter-spacing:.08em;text-transform:uppercase}
+  .brand{font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+  .kv{display:flex;gap:8px;align-items:baseline}
+  .kv>label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;min-width:110px;flex-shrink:0}
+  .pm{display:flex;flex-direction:column;gap:2px}
+  .pm label{font-size:12px;display:flex;gap:5px;align-items:center}
+  .pm input{width:auto}
+  .sec{margin-top:26px}
+  .sech{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ink);padding-bottom:4px}
+  .sech input.name{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;flex:1}
+  .mult{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--mut);white-space:nowrap}
+  .mult input{width:40px;text-align:center;border:1px solid var(--line);border-radius:3px}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:left;font-weight:600;padding:6px 5px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th .cx{visibility:hidden;border:0;background:none;color:#aaa;padding:0 2px;font-size:11px}
+  th:hover .cx{visibility:visible}
+  th .cx:hover{color:#000}
+  th .cl{cursor:text}
+  th.addc{width:30px;text-align:center}
+  th.addc button{border:1px dashed #bbb;background:#fff;color:#777;padding:0 6px;font-size:12px}
+  td{padding:3px 5px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+  td.q input,th.r{text-align:right}
+  td.q input{font-variant-numeric:tabular-nums}
+  td.tq{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums;font-size:12px}
+  .act{display:flex;gap:1px;opacity:0;transition:opacity .1s}
+  tr:hover .act,.sech:hover .act{opacity:1}
+  .ib{border:0;background:none;color:#999;padding:2px 4px;font-size:13px}
+  .ib:hover{color:#000;background:#eee}
+  .add{margin-top:6px;border:1px dashed #bbb;background:#fafafa;color:#555;font-size:12px;padding:5px 10px}
+  .add:hover{background:#f1f1f1}
+  .addsec{display:block;margin:28px auto 0;border:1px dashed #999;background:#fff;color:#222;padding:9px 18px}
+  .new{background:var(--acc);font-size:9px;padding:1px 4px;border-radius:3px;margin-left:4px;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+  .total{margin-top:34px;border-top:2px solid var(--ink);padding-top:6px}
+  .total h4{margin:0 0 6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+  .total h5{margin:12px 0 2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+  .total td.n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;width:90px}
+  .foot{margin-top:30px;font-size:10px;color:var(--mut);display:flex;justify-content:space-between}
+  /* bibliothèque */
+  .lform{display:grid;grid-template-columns:1fr 1.4fr 110px auto;gap:8px;padding:10px;background:#f6f6f6;border-radius:6px;margin-bottom:14px}
+  .lform input,.lform select{border:1px solid var(--line);border-radius:4px;padding:6px 8px;background:#fff}
+  .lform button{background:#fff;color:#111;border-color:#bbb}
+  .cnt{color:var(--mut);font-size:12px}
+  .demo{position:fixed;bottom:10px;left:10px;background:#111;color:var(--acc);font-size:11px;padding:4px 8px;border-radius:4px;z-index:20}
+  @media print{
+    @page{size:A4 portrait;margin:14mm 12mm}
+    body{background:#fff}
+    .bar,.act,.add,.addsec,.noprint,.banner,.demo,#home,#lib,th .cx,th.addc{display:none!important}
+    .sheet{box-shadow:none;margin:0;max-width:none;padding:0}
+    input,select{border:0!important;-webkit-appearance:none;appearance:none}
+    ::placeholder{color:transparent}
+    .sec,.total{break-inside:avoid}
+    .pm label:has(input:not(:checked)){display:none}
+    .pm input{display:none}
+    .mult.one{display:none}
+    .mult input{border:0}
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="tabs">
+    <button class="tab" data-v="home" onclick="go('home')"></button>
+    <button class="tab" data-v="lib" onclick="go('lib')"></button>
+    <span class="crumb" id="crumb"></span>
+  </div>
+  <span id="edBtns" hidden style="display:flex;gap:8px;align-items:center">
+    <span class="stat" id="stat"></span>
+    <select id="verSel" onchange="pickVersion(this.value)"></select>
+    <button id="bSave" onclick="saveDraft()"></button>
+    <button id="bFreeze" onclick="freeze()"></button>
+    <button class="pri" id="bPrint" onclick="window.print()"></button>
+  </span>
+  <div class="lang"><button data-l="fr" onclick="setLang('fr')">FR</button><button data-l="en" onclick="setLang('en')">EN</button></div>
+</div>
+
+<div class="banner" id="banner" hidden></div>
+<div class="sheet home" id="home" hidden></div>
+<div class="sheet" id="edit" hidden></div>
+<div class="sheet lib" id="lib" hidden></div>
+
+<datalist id="bank"></datalist>
+<datalist id="ctl"></datalist>
+<datalist id="projs"></datalist>
+
+<script>
+/* ═══ MN-GATE v1 — connexion Google obligatoire, liste d'accès /acces ═══
+   Bloc identique dans tous les outils : à modifier partout à la fois.
+   Session conservée par Firebase (même domaine) : une connexion vaut pour tous les outils. */
+async function mnGate(){
+  const B='https://www.gstatic.com/firebasejs/10.12.0/';
+  const [F,A,D]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-database.js')]);
+  const app=F.getApp(), auth=A.getAuth(app), db=D.getDatabase(app);
+  const g=document.createElement('div'); g.id='mn-gate';
+  g.innerHTML=`<style>
+#mn-gate{position:fixed;inset:0;z-index:2147483000;background:#F7F7F5;color:#14161A;display:flex;align-items:center;justify-content:center;
+  font-family:"Helvetica Neue",Inter,system-ui,sans-serif;font-size:14px;line-height:1.5;padding:24px;box-sizing:border-box}
+#mn-gate .mg{max-width:380px;width:100%}
+#mn-gate .mg-t{font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin:0 0 4px}
+#mn-gate .mg-s{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;color:#8C9199;margin:0 0 22px}
+#mn-gate .mg-m{margin:0 0 16px;color:#5C6169}
+#mn-gate .mg-m b{color:#14161A;font-weight:600}
+#mn-gate .mg-m.err{color:#A63A2B}
+#mn-gate button{font:inherit;font-size:13px;border:1px solid #14161A;background:#14161A;color:#F7F7F5;border-radius:3px;padding:8px 16px;cursor:pointer;margin:0 8px 8px 0}
+#mn-gate button.sec{background:transparent;color:#14161A;border-color:#DDDEDA}
+#mn-gate button:hover{opacity:.85}
+</style><div class="mg"><div class="mg-t">Matiere Noire</div><div class="mg-s"></div><div class="mg-m"></div><div class="mg-a"></div></div>`;
+  document.body.appendChild(g);
+  g.querySelector('.mg-s').textContent=document.title||'';
+  const msg=(h,err)=>{const m=g.querySelector('.mg-m');m.innerHTML=h;m.className='mg-m'+(err?' err':'');};
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const btns=list=>{const a=g.querySelector('.mg-a');a.innerHTML='';
+    list.forEach(([t,f,sec])=>{const b=document.createElement('button');b.textContent=t;if(sec)b.className='sec';b.onclick=f;a.appendChild(b);});};
+  const login=async()=>{
+    try{const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await A.signInWithPopup(auth,p);}
+    catch(e){
+      if(e&&(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'))return;
+      msg(location.protocol==='file:'
+        ?'Connexion impossible depuis un fichier local : ouvrez la page en ligne.'
+        :e&&e.code==='auth/popup-blocked'
+          ?'La fenêtre de connexion a été bloquée par le navigateur. Autorisez les pop-ups pour ce site, puis réessayez.<br>Pop-up blocked: allow pop-ups for this site and retry.'
+          :'Connexion impossible · Sign-in failed<br><small>'+esc(e&&(e.code||e.message))+'</small>',true);
+    }
+  };
+  const ecranConnexion=()=>{msg('Connectez-vous avec votre compte <b>@matiere-noire.paris</b>.<br>Sign in with your Matiere Noire Google account.');
+    btns([['Se connecter avec Google · Sign in',login]]);};
+  msg('Chargement…'); btns([]);
+  return new Promise(resolve=>{
+    let ok=false;
+    A.onAuthStateChanged(auth,async u=>{
+      if(ok){ if(!u) location.reload(); return; }      // déconnexion après ouverture : on revient à l'écran de connexion
+      if(!u){ecranConnexion();return;}
+      msg('Vérification de l’accès…'); btns([]);
+      const email=(u.email||'').toLowerCase();
+      let autorise=false, erreur=null;
+      try{
+        autorise=!!u.emailVerified && (await D.get(D.ref(db,'acces/'+email.replace(/\./g,',')))).exists();
+      }catch(e){
+        if(!/permission/i.test(e&&e.message||'')) erreur=e;  // permission refusée = compte non autorisé
+      }
+      if(autorise){ok=true;g.remove();resolve(u);return;}
+      if(erreur){msg('Impossible de vérifier l’accès (connexion internet ?) · Could not check access.<br><small>'+esc(erreur.message)+'</small>',true);
+        btns([['Réessayer · Retry',()=>location.reload()],['Changer de compte',login,true]]);return;}
+      msg('<b>'+esc(email)+'</b> n’a pas accès à la plateforme. Demandez l’accès à Baptiste.<br>This account has no access. Ask Baptiste.',true);
+      btns([['Changer de compte · Switch account',login],['Se déconnecter',()=>A.signOut(auth),true]]);
+    });
+  });
+}
+/* ═══ fin MN-GATE v1 ═══ */
+
+</script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   EQ LISTS — générateur d'EQ lists lumière + fumée
+   Données Firebase (branche indépendante, à autoriser dans les règles) :
+     eqlists/library/{id}            {b, m, ty:'light'|'smoke'}
+     eqlists/docs/{docId}            {projectId, projectNom, titre, createdAt, createdBy,
+                                      updatedAt, updatedBy, nVersions, draft:{…}, versions:{1:{…},2:{…}}}
+   Lecture des projets : referentiel/projects (lecture seule).
+   ═══════════════════════════════════════════════════════════════ */
+const MODE = 'firebase';   // 'demo' = aperçu local sans Firebase (localStorage)
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyByf4SmnGJvfkkJVFhfINXikb8I8ge5VRU",
+  authDomain: "matiere-noire-todo.firebaseapp.com",
+  databaseURL: "https://matiere-noire-todo-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "matiere-noire-todo",
+  storageBucket: "matiere-noire-todo.firebasestorage.app",
+  messagingSenderId: "583651643354",
+  appId: "1:583651643354:web:74b78c43316b9d657dfae3"
+};
+const ROOT = 'eqlists';
+
+/* ---------- Textes FR / EN ---------- */
+const T = {
+  fr:{home:"EQ Lists",lib:"Bibliothèque",save:"Enregistrer",freeze:"Figer en",print:"PDF / Imprimer",draft:"Brouillon",draftTag:"BROUILLON",
+      saved:"Enregistré",unsaved:"Modifications non enregistrées",saving:"Enregistrement…",ro:"Lecture seule",
+      homeSub:"Les EQ lists sont rattachées aux projets du référentiel. « Enregistrer » sauvegarde le brouillon, « Figer » crée une version qu'on ne peut plus modifier.",
+      newEq:"Nouvelle EQ list",project:"Projet",titre:"Titre",create:"Créer",pickProj:"Choisis un projet du référentiel…",
+      search:"Rechercher un projet ou une EQ list…",open:"Ouvrir",dupl:"Dupliquer",del:"Supprimer",noDocs:"Aucune EQ list pour l'instant.",
+      noProj:"Projet introuvable dans le référentiel",by:"par",vers:"version",versN:"versions",
+      confDelDoc:"Supprimer définitivement cette EQ list et toutes ses versions ?",dupTo:"Dupliquer vers quel projet ? (nom exact, vide = même projet)",
+      projUnknown:"Projet introuvable. Choisis-le dans la liste proposée.",
+      eqTitle:"Liste d'équipement",show:"Show",pm:"Chef de projet",location:"Lieu",client:"Client",date:"Date",version:"Version",
+      model:"Modèle",pos:"Position / Note",qty:"Quantité",tot:"Total",mode:"Mode",ctl:"Contrôle / Logiciel",
+      mult:"Nb de modules ×",multTip:"Module répété (ex. 4 tours) : les quantités sont multipliées dans le total",
+      addRow:"+ Ajouter une ligne",addSec:"+ Ajouter une section",newSec:"NOUVELLE SECTION",sec1:"SECTION 1",copy:"(COPIE)",
+      addCol:"Ajouter une colonne",colName:"Nom de la nouvelle colonne :",rename:"Renommer la colonne :",delCol:"Supprimer la colonne",
+      delColConf:"Supprimer la colonne « {c} » et son contenu sur toute la fiche ?",renTip:"Double-clic pour renommer",
+      total:"Total",light:"Lumière",smoke:"Fumée",totEmpty:"Le total se remplit à mesure que tu ajoutes des modèles.",
+      searchM:"Rechercher un modèle…",posPh:"Accroché sur truss…",isNew:"hors biblio",isNewTip:"Absent de la bibliothèque — clic pour l'ajouter",
+      up:"Monter",down:"Descendre",del2:"Supprimer",dup:"Dupliquer",confDelSec:"Supprimer la section",
+      confFreeze:"Figer l'état actuel en {v} ? Cette version ne pourra plus être modifiée.",
+      viewing:"Tu consultes {v} (figée, lecture seule).",restore:"Repartir de cette version",backDraft:"Retour au brouillon",
+      confRestore:"Remplacer le brouillon actuel par le contenu de {v} ?",
+      conflict:"{u} a enregistré cette EQ list pendant que tu la modifiais. Écraser sa version avec la tienne ?",
+      leave:"Des modifications ne sont pas enregistrées. Quitter quand même ?",
+      changedSince:"modifié depuis",
+      libTitle:"Bibliothèque de modèles",libSub:"Partagée avec toute l'équipe. Les modifications sont enregistrées immédiatement.",
+      brand:"Marque",type:"Type",addModel:"Ajouter",filter:"Filtrer…",all:"Tous",confDelM:"Supprimer",models:"modèles",dupM:"Ce modèle existe déjà.",
+      smokeQ:"{m} est une machine à fumée ?\nOK = Fumée · Annuler = Lumière",err:"Erreur",
+      seed:"La bibliothèque est vide. Charger la liste de départ ({n} modèles issus des EQ lists 2025-2026) ?",seedBtn:"Charger la liste de départ"},
+  en:{home:"EQ Lists",lib:"Library",save:"Save",freeze:"Freeze as",print:"PDF / Print",draft:"Draft",draftTag:"DRAFT",
+      saved:"Saved",unsaved:"Unsaved changes",saving:"Saving…",ro:"Read only",
+      homeSub:"EQ lists are linked to projects in the referentiel. “Save” stores the draft, “Freeze” creates a locked version.",
+      newEq:"New EQ list",project:"Project",titre:"Title",create:"Create",pickProj:"Pick a project from the referentiel…",
+      search:"Search a project or EQ list…",open:"Open",dupl:"Duplicate",del:"Delete",noDocs:"No EQ list yet.",
+      noProj:"Project not found in the referentiel",by:"by",vers:"version",versN:"versions",
+      confDelDoc:"Permanently delete this EQ list and all its versions?",dupTo:"Duplicate to which project? (exact name, empty = same project)",
+      projUnknown:"Unknown project. Pick it from the suggested list.",
+      eqTitle:"Equipment List",show:"Show",pm:"Project manager",location:"Location",client:"Client",date:"Date",version:"Version",
+      model:"Model",pos:"Position / Note",qty:"Quantity",tot:"Total",mode:"Mode",ctl:"Control / Software",
+      mult:"Modules ×",multTip:"Repeated module (e.g. 4 towers): quantities are multiplied in the total",
+      addRow:"+ Add a line",addSec:"+ Add a section",newSec:"NEW SECTION",sec1:"SECTION 1",copy:"(COPY)",
+      addCol:"Add a column",colName:"New column name:",rename:"Rename column:",delCol:"Delete column",
+      delColConf:"Delete column “{c}” and its content across the whole sheet?",renTip:"Double-click to rename",
+      total:"Total",light:"Lights",smoke:"Smoke",totEmpty:"The total fills in as you add models.",
+      searchM:"Search a model…",posPh:"Rigged on a truss…",isNew:"not in library",isNewTip:"Not in the library — click to add it",
+      up:"Move up",down:"Move down",del2:"Delete",dup:"Duplicate",confDelSec:"Delete section",
+      confFreeze:"Freeze the current state as {v}? This version can no longer be edited.",
+      viewing:"You are viewing {v} (frozen, read only).",restore:"Start again from this version",backDraft:"Back to draft",
+      confRestore:"Replace the current draft with the content of {v}?",
+      conflict:"{u} saved this EQ list while you were editing it. Overwrite their version with yours?",
+      leave:"You have unsaved changes. Leave anyway?",
+      changedSince:"changed since",
+      libTitle:"Model library",libSub:"Shared with the whole team. Changes are saved immediately.",
+      brand:"Brand",type:"Type",addModel:"Add",filter:"Filter…",all:"All",confDelM:"Delete",models:"models",dupM:"This model already exists.",
+      smokeQ:"Is {m} a smoke machine?\nOK = Smoke · Cancel = Lights",err:"Error",
+      seed:"The library is empty. Load the starter list ({n} models from the 2025-2026 EQ lists)?",seedBtn:"Load starter list"}
+};
+
+const DEFAULT_LIB = [
+ ["Robe","Forte","light"],["Robe","iForte","light"],["Robe","iForte LTX","light"],["Robe","Tetra1","light"],["Robe","BMFL WashBeam","light"],["Robe","BMFL FollowSpot","light"],["Robe","Esprit","light"],["Robe","Spider","light"],
+ ["Chauvet","Color Strike M","light"],["Chauvet","Strike Array 2","light"],["Chauvet","Strike Array 4","light"],["Chauvet","Maverick Storm 4","light"],
+ ["SGM","P6","light"],["SGM","P10","light"],["SGM","Q7","light"],["SGM","Q8","light"],["SGM","Q10","light"],
+ ["Astera","Titan Tube","light"],["Astera","Hyperion Tube","light"],["Astera","PixelBrick","light"],["Astera","AX3","light"],["Astera","QuickPunch","light"],["Astera","Hydra Panel","light"],["Astera","Leo Fresnel","light"],
+ ["Elation","Fuze Par Z120","light"],["Elation","Proteus","light"],
+ ["GLP","JDC1","light"],["GLP","JDC Line 1000","light"],["GLP","Impression X4 Bar 20","light"],["GLP","Impression X IP Maxx","light"],
+ ["Martin","VDO Atomic Bold","light"],["Martin","MAC Viper XIP","light"],["Martin","MAC Encore","light"],
+ ["CLF","Sera Black","light"],["CLF","Sera SMD","light"],
+ ["Ayrton","Domino LT","light"],["Ayrton","Huracan Wash","light"],["Ayrton","Huracan LT","light"],
+ ["Arri","SkyPanel S30-C","light"],["Arri","SkyPanel S60-C","light"],["Arri","True Blue T1","light"],
+ ["Creamsource","Vortex4","light"],["Creamsource","Mini Color","light"],
+ ["ETC","Source Four","light"],["ETC","Source Four Mini","light"],["Ledner","Perle 2HD","light"],
+ ["ROE","Strip 1200","light"],["Luxibel","B-Blinded","light"],["Clay Paky","Mythos 2","light"],
+ ["Lyra","XA1000 BSWF IP","light"],["EK","Diamond Back","light"],["EK","Q48","light"],["Neozone","CM800Z","light"],["ACME","IP5","light"],
+ ["Look Solutions","Viper 2.6","smoke"],["Look Solutions","Viper NT","smoke"],["Look Solutions","Unique 2.1","smoke"],["Look Solutions","Cobra","smoke"],["MDG","ATMe","smoke"],["Smoke Factory","Tour Hazer II","smoke"],
+];
+const PMS = [["Felix Ward","+33768742633"],["Lucien Nicou","+33633801344"],["Pierre Dagba","+33787107114"]];
+const CONTROLS = ["GrandMA3","GrandMA3 TBC","GrandMA2","DMX","Astera Box","/"];
+const DEFAULT_COLS = [{id:"model",k:"model",fixed:1},{id:"pos",k:"pos"},{id:"qty",k:"qty",fixed:1},{id:"mode",k:"mode"},{id:"ctl",k:"ctl"}];
+
+/* ---------- utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc = s => String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const clone = o => JSON.parse(JSON.stringify(o??null));
+const arr = v => Array.isArray(v)?v.filter(x=>x!=null):(v&&typeof v==="object"?Object.values(v):[]);
+const num = v => {const n=parseFloat(String(v??"").replace(",",".")); return isNaN(n)?0:n;};
+const norm = s => String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const fmtD = ts => ts?new Date(ts).toLocaleString(lang==="fr"?"fr-FR":"en-GB",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+const who = e => String(e||"").split("@")[0].replace(/^./,c=>c.toUpperCase());
+const ls = {get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+
+let lang = ls.get("mn_eq_lang") || "fr";
+const t = (k,vars) => {let s=(T[lang][k]??k); if(vars) Object.entries(vars).forEach(([a,b])=>s=s.replace("{"+a+"}",b)); return s;};
+
+/* ---------- accès données (Firebase ou démo locale) ---------- */
+let api, USER = "";
+function demoApi(){
+  const KEY="mn_eq_demo_db"; let tree=ls.get(KEY)||{}; const subs=[];
+  const parts=p=>p.split("/").filter(Boolean);
+  const read=p=>parts(p).reduce((o,k)=>o==null?undefined:o[k],tree);
+  const write=(p,v)=>{const ks=parts(p);let o=tree;ks.slice(0,-1).forEach(k=>{if(typeof o[k]!=="object"||!o[k])o[k]={};o=o[k];});
+    if(v==null)delete o[ks[ks.length-1]];else o[ks[ks.length-1]]=clone(v);};
+  const fire=p=>{ls.set(KEY,tree);subs.forEach(s=>{if(p.startsWith(s.p)||s.p.startsWith(p))s.cb(clone(read(s.p)));});};
+  if(!tree.referentiel) tree.referentiel={projects:{
+    p1:{nom:"CLUB 82",client:"Club 82 NYC",statut:"actif"},p2:{nom:"NAVY PIER",client:"Navy Pier",statut:"actif"},
+    p3:{nom:"BALENCIAGA PROPHECIE",client:"Balenciaga",statut:"actif"},p4:{nom:"HAUS LABS",client:"Haus Labs",statut:"actif"},
+    p5:{nom:"SK CLUB",client:"SK",statut:"lead"},p6:{nom:"DOHA FORUM 2025",client:"Doha Forum",statut:"livre",archive:true}}};
+  return {
+    get:async p=>clone(read(p)),
+    set:async(p,v)=>{write(p,v);fire(p);},
+    update:async(p,o)=>{Object.entries(o).forEach(([k,v])=>write(p+"/"+k,v));fire(p);},
+    on:(p,cb)=>{const s={p,cb};subs.push(s);cb(clone(read(p)));return()=>subs.splice(subs.indexOf(s),1);}
+  };
+}
+async function firebaseApi(){
+  const B="https://www.gstatic.com/firebasejs/10.12.0/";
+  const [F,A,D]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-database.js")]);
+  F.initializeApp(FIREBASE_CONFIG);
+  const u=await mnGate();
+  USER=(u.email||"").toLowerCase();
+  const db=D.getDatabase();
+  const r=p=>D.ref(db,p);
+  return {
+    get:async p=>(await D.get(r(p))).val(),
+    set:(p,v)=>D.set(r(p),clone(v)),
+    update:(p,o)=>D.update(r(p),clone(o)),
+    on:(p,cb)=>D.onValue(r(p),s=>cb(s.val()),e=>banner(t("err")+" : "+e.message))
+  };
+}
+
+/* ---------- état ---------- */
+let PROJECTS={}, LIB={}, DOCS={};
+let view="home", cur=null;   // cur = {id, meta, data, ver:null|n, dirty, baseUpdatedAt}
+let homeQ="", libQ="", libTy="";
+
+const full = x => `${x.b||""} ${x.m||""}`.trim();
+const libList = () => Object.entries(LIB).map(([id,x])=>({id,...x}));
+const findLib = name => libList().find(x=>norm(full(x))===norm(name));
+const projLabel = (id,p) => `${p.nom}${p.client?" — "+p.client:""}`;
+
+/* ---------- démarrage ---------- */
+async function boot(){
+  setLangUI();
+  try{
+    if(MODE==="demo"){api=demoApi();USER="baptiste@matiere-noire.paris";document.body.insertAdjacentHTML("beforeend",'<div class="demo">DÉMO LOCALE — sans Firebase</div>');}
+    else api=await firebaseApi();
+  }catch(e){banner(t("err")+" : "+e.message);return;}
+  PROJECTS=(await api.get("referentiel/projects"))||{};
+  fillProjDatalist();
+  api.on(ROOT+"/library",v=>{LIB=v||{};buildBank();if(view==="lib")renderLib();if(view==="edit")updTotals();});
+  api.on(ROOT+"/docs",v=>{DOCS=v||{};if(view==="home")renderHome();onRemoteDoc();});
+  go("home");
+}
+window.addEventListener("beforeunload",e=>{if(cur&&cur.dirty){e.preventDefault();e.returnValue="";}});
+
+function banner(html,btns){
+  const b=$("#banner"); if(!html){b.hidden=true;return;}
+  b.innerHTML=`<span>${html}</span>`+(btns||[]).map(([l,f],i)=>`<button data-i="${i}">${l}</button>`).join("");
+  (btns||[]).forEach(([l,f],i)=>b.querySelector(`[data-i="${i}"]`).onclick=f);
+  b.hidden=false;
+}
+
+function go(v){
+  if(view==="edit"&&v!=="edit"&&cur&&cur.dirty&&!confirm(t("leave")))return;
+  if(v!=="edit"){cur=null;banner();}
+  view=v;
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.v===v||(v==="edit"&&b.dataset.v==="home")));
+  ["home","edit","lib"].forEach(x=>$("#"+x).hidden=x!==v);
+  $("#edBtns").hidden=v!=="edit";
+  $("#crumb").textContent=v==="edit"&&cur?`${cur.meta.projectNom} · ${cur.meta.titre}`:"";
+  ({home:renderHome,edit:renderEdit,lib:renderLib})[v]();
+}
+
+function setLang(l){lang=l;ls.set("mn_eq_lang",l);setLangUI();buildBank();go(view==="edit"?"edit":view);}
+function setLangUI(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+  document.querySelector('[data-v="home"]').textContent=t("home");
+  document.querySelector('[data-v="lib"]').textContent=t("lib");
+  $("#bSave").textContent=t("save"); $("#bPrint").textContent=t("print");
+}
+
+/* ═════════════ ACCUEIL ═════════════ */
+function fillProjDatalist(){
+  const L=Object.entries(PROJECTS).filter(([id,p])=>p&&!p.archive&&p.statut!=="annule")
+    .sort((a,b)=>(a[1].statut==="actif"?0:1)-(b[1].statut==="actif"?0:1)||a[1].nom.localeCompare(b[1].nom,"fr"));
+  $("#projs").innerHTML=L.map(([id,p])=>`<option value="${esc(projLabel(id,p))}">`).join("");
+}
+function projFromLabel(label){
+  const n=norm(label); if(!n) return null;
+  return Object.entries(PROJECTS).find(([id,p])=>p&&(norm(projLabel(id,p))===n||norm(p.nom)===n))||null;
+}
+function renderHome(){
+  const groups={};
+  Object.entries(DOCS).forEach(([id,d])=>{
+    if(!d) return;
+    const p=PROJECTS[d.projectId];
+    const txt=norm(`${d.titre} ${d.projectNom} ${p?p.nom+" "+(p.client||""):""}`);
+    if(homeQ&&!txt.includes(norm(homeQ))) return;
+    const g=d.projectId||"_"; (groups[g]=groups[g]||[]).push([id,d]);
+  });
+  const keys=Object.keys(groups).sort((a,b)=>{
+    const la=Math.max(...groups[a].map(x=>x[1].updatedAt||0)),lb=Math.max(...groups[b].map(x=>x[1].updatedAt||0));return lb-la;});
+  let h=`<h1>${t("home")}</h1><div class="sub">${t("homeSub")}</div>
+    <div class="form">
+      <label>${t("newEq")}</label>
+      <input id="nProj" list="projs" placeholder="${t("pickProj")}">
+      <input id="nTitre" placeholder="${t("titre")}" value="EQ LIST">
+      <span></span><button onclick="createDoc()">${t("create")}</button>
+    </div>
+    <div class="tools"><input placeholder="${t("search")}" value="${esc(homeQ)}" oninput="homeQ=this.value;renderHomeList()"></div>
+    <div id="homeList"></div>`;
+  $("#home").innerHTML=h;
+  renderHomeList(groups,keys);
+}
+function renderHomeList(groups,keys){
+  if(!groups){renderHome();$("#home .tools input").focus();const i=$("#home .tools input");i.setSelectionRange(i.value.length,i.value.length);return;}
+  if(!keys.length){$("#homeList").innerHTML=`<div class="empty">${t("noDocs")}</div>`;return;}
+  $("#homeList").innerHTML=keys.map(k=>{
+    const p=PROJECTS[k]; const any=groups[k][0][1];
+    const name=p?p.nom:(any.projectNom||"?");
+    return `<div class="pgrp"><h3>${esc(name)} <small>${p?esc(p.client||""):t("noProj")}</small>${p&&p.statut?`<span class="st">${esc(p.statut)}</span>`:""}</h3>`+
+      groups[k].sort((a,b)=>(b[1].updatedAt||0)-(a[1].updatedAt||0)).map(([id,d])=>{
+        const n=d.nVersions||0;
+        return `<div class="dl"><div><div class="t" onclick="openDoc('${id}')">${esc(d.titre||"EQ LIST")}</div></div>
+          <div class="m">${n?"V"+n:"—"}${n>1?` · ${n} ${t("versN")}`:""}</div>
+          <div class="m">${fmtD(d.updatedAt)} ${d.updatedBy?t("by")+" "+esc(who(d.updatedBy)):""}</div>
+          <div class="b"><button class="lt" onclick="openDoc('${id}')">${t("open")}</button><button class="lt" onclick="dupDoc('${id}')">${t("dupl")}</button><button class="lt" onclick="delDoc('${id}')">✕</button></div></div>`;
+      }).join("")+`</div>`;
+  }).join("");
+}
+function blankData(p){
+  return {show:p?p.nom:"",location:"",client:p?(p.client||""):"",date:new Date().toISOString().slice(0,10),version:"",
+          pms:["Felix Ward"],columns:clone(DEFAULT_COLS),sections:[{id:uid(),name:t("sec1"),mult:1,rows:[blankRow()]}]};
+}
+const blankRow = () => ({id:uid(),c:{ctl:"GrandMA3"}});
+async function createDoc(){
+  const pr=projFromLabel($("#nProj").value); if(!pr){alert(t("projUnknown"));return;}
+  const [pid,p]=pr, id=uid(), now=Date.now();
+  const doc={projectId:pid,projectNom:p.nom,titre:($("#nTitre").value||"EQ LIST").trim(),createdAt:now,createdBy:USER,updatedAt:now,updatedBy:USER,nVersions:0,draft:blankData(p)};
+  await api.set(`${ROOT}/docs/${id}`,doc);
+  openDoc(id);
+}
+async function dupDoc(id){
+  const d=DOCS[id]; if(!d) return;
+  const ans=prompt(t("dupTo"),""); if(ans===null) return;
+  let pid=d.projectId, pnom=d.projectNom, data=clone(d.draft);
+  if(ans.trim()){const pr=projFromLabel(ans);if(!pr){alert(t("projUnknown"));return;}[pid]=pr;pnom=pr[1].nom;data.show=pr[1].nom;data.client=pr[1].client||"";}
+  data.version="";
+  const nid=uid(),now=Date.now();
+  await api.set(`${ROOT}/docs/${nid}`,{projectId:pid,projectNom:pnom,titre:d.titre+(ans.trim()?"":" "+t("copy")),createdAt:now,createdBy:USER,updatedAt:now,updatedBy:USER,nVersions:0,draft:data});
+}
+async function delDoc(id){ if(confirm(t("confDelDoc"))) await api.set(`${ROOT}/docs/${id}`,null); }
+
+/* ═════════════ FICHE ═════════════ */
+function normData(d){
+  d=d||{}; d.columns=arr(d.columns); if(!d.columns.length) d.columns=clone(DEFAULT_COLS);
+  d.pms=arr(d.pms); d.sections=arr(d.sections);
+  d.sections.forEach(s=>{s.rows=arr(s.rows);s.rows.forEach(r=>{r.c=r.c||{};});s.mult=s.mult||1;});
+  return d;
+}
+function openDoc(id){
+  const d=DOCS[id]; if(!d) return;
+  cur={id,meta:d,data:normData(clone(d.draft)),ver:null,dirty:false,baseUpdatedAt:d.updatedAt||0};
+  view="home"; go("edit");
+}
+function onRemoteDoc(){
+  if(view!=="edit"||!cur) return;
+  const d=DOCS[cur.id];
+  if(!d){banner("—");return;}
+  const metaOnly={...d}; cur.meta=metaOnly;
+  if((d.updatedAt||0)>cur.baseUpdatedAt && d.updatedBy!==USER){
+    if(!cur.dirty&&cur.ver==null){cur.data=normData(clone(d.draft));cur.baseUpdatedAt=d.updatedAt;renderEdit();}
+  }
+  refreshBar();
+}
+const stable=o=>Array.isArray(o)?"["+o.map(stable).join(",")+"]":(o&&typeof o==="object")?"{"+Object.keys(o).filter(k=>o[k]!==""&&o[k]!=null&&k!=="version").sort().map(k=>JSON.stringify(k)+":"+stable(o[k])).join(",")+"}":JSON.stringify(o);
+function sameAsLast(){const n=cur.meta.nVersions||0;if(!n||!cur.meta.versions||!cur.meta.versions[n])return false;
+  return stable(normData(clone(cur.data)))===stable(normData(clone(cur.meta.versions[n].data)));}
+function verLabel(){const n=cur.meta.nVersions||0;
+  if(ro()) return "V"+cur.ver;
+  if(sameAsLast()) return "V"+n;
+  return (n?"V"+(n+1)+" — ":"")+t("draftTag");}
+const ro = () => cur && cur.ver!=null;
+const dis = () => ro()?"disabled":"";
+function touch(){ if(ro())return; cur.dirty=true; refreshBar(); const l=$("#verLbl"); if(l) l.textContent=verLabel(); }
+
+function refreshBar(){
+  if(!cur) return;
+  const n=cur.meta.nVersions||0;
+  const vs=cur.meta.versions?Object.keys(cur.meta.versions).map(Number).sort((a,b)=>b-a):[];
+  $("#verSel").innerHTML=`<option value="">${t("draft")}${n&&!sameAsLast()?" ("+t("changedSince")+" V"+n+")":n?" (= V"+n+")":""}</option>`+vs.map(v=>`<option value="${v}" ${cur.ver===v?"selected":""}>V${v} · ${fmtD(cur.meta.versions[v].savedAt)}</option>`).join("");
+  if(cur.ver==null) $("#verSel").value="";
+  $("#bFreeze").textContent=`${t("freeze")} V${n+1}`;
+  $("#bSave").disabled=ro()||!cur.dirty; $("#bFreeze").disabled=ro();
+  const st=$("#stat");
+  st.className="stat"+(cur.dirty?" dirty":"");
+  st.textContent=ro()?t("ro"):cur.dirty?t("unsaved"):`${t("saved")} · ${fmtD(cur.meta.updatedAt)}${cur.meta.updatedBy?" · "+who(cur.meta.updatedBy):""}`;
+  $("#crumb").textContent=`${cur.meta.projectNom} · ${cur.meta.titre}`;
+}
+
+async function saveDraft(force){
+  if(!cur||ro()) return;
+  const remote=await api.get(`${ROOT}/docs/${cur.id}/updatedAt`);
+  const by=await api.get(`${ROOT}/docs/${cur.id}/updatedBy`);
+  if(!force&&remote&&remote>cur.baseUpdatedAt&&by!==USER&&!confirm(t("conflict",{u:who(by)}))) return false;
+  $("#stat").textContent=t("saving");
+  const now=Date.now();
+  await api.update(`${ROOT}/docs/${cur.id}`,{draft:cur.data,updatedAt:now,updatedBy:USER});
+  cur.baseUpdatedAt=now; cur.dirty=false; refreshBar(); return true;
+}
+async function freeze(){
+  if(!cur||ro()) return;
+  const n=(cur.meta.nVersions||0)+1;
+  if(!confirm(t("confFreeze",{v:"V"+n}))) return;
+  cur.dirty=true;
+  if(await saveDraft()===false) return;
+  const now=Date.now();
+  await api.update(`${ROOT}/docs/${cur.id}`,{[`versions/${n}`]:{savedAt:now,savedBy:USER,data:cur.data},nVersions:n});
+  renderEdit();
+}
+function pickVersion(v){
+  if(v===""){cur.ver=null;cur.data=normData(clone(DOCS[cur.id].draft));banner();renderEdit();return;}
+  if(cur.dirty&&!confirm(t("leave"))){refreshBar();return;}
+  cur.dirty=false; cur.ver=+v;
+  cur.data=normData(clone(cur.meta.versions[v].data));
+  banner(t("viewing",{v:"V"+v}),[[t("restore"),restoreVersion],[t("backDraft"),()=>pickVersion("")]]);
+  renderEdit();
+}
+function restoreVersion(){
+  const v=cur.ver; if(!confirm(t("confRestore",{v:"V"+v}))) return;
+  const data=normData(clone(cur.meta.versions[v].data));
+  cur.ver=null; banner(); cur.data=data; cur.dirty=true; renderEdit();
+}
+
+/* ----- rendu de la fiche ----- */
+const colLabel = c => c.label || t(c.k);
+function renderEdit(){
+  if(!cur) return;
+  const D=cur.data, X=dis();
+  const pmBoxes=PMS.map(([n,p])=>`<label><input type="checkbox" ${X} ${D.pms.includes(n)?"checked":""} onchange="togglePM('${n}',this.checked)">${n} (${p})</label>`).join("");
+  let h=`<div class="${ro()?"ro":""}">
+  <div class="head">
+    <div class="ttl"><h2>${t("eqTitle")} <span style="font-weight:400" id="verLbl">${esc(verLabel())}</span></h2><div class="brand">Matiere Noire</div></div>
+    <div class="kv"><label>${t("show")}</label><input ${X} value="${esc(D.show)}" oninput="setF('show',this.value)"></div>
+    <div class="kv"><label>${t("location")}</label><input ${X} value="${esc(D.location)}" oninput="setF('location',this.value)"></div>
+    <div class="kv"><label>${t("client")}</label><input ${X} value="${esc(D.client)}" oninput="setF('client',this.value)"></div>
+    <div class="kv"><label>${t("date")}</label><input ${X} type="date" value="${esc(D.date)}" onchange="setF('date',this.value)"></div>
+    <div class="kv"><label>${t("pm")}</label><div class="pm">${pmBoxes}</div></div>
+  </div>`;
+  D.sections.forEach((s,si)=>{
+    const m=s.mult>1;
+    const ths=D.columns.map((c,ci)=>{
+      const right=c.id==="qty"?" r":"";
+      const w=c.id==="model"?' style="width:28%"':c.id==="qty"?' style="width:9%"':"";
+      const x=(!c.fixed&&!ro())?`<button class="cx noprint" title="${t("delCol")}" onclick="delCol(${ci})">✕</button>`:"";
+      const lab=`<span class="cl" title="${ro()?"":t("renTip")}" ondblclick="renCol(${ci})">${esc(colLabel(c))}</span>`;
+      return `<th class="${right}"${w}>${lab}${x}</th>`+(c.id==="qty"&&m?`<th class="r" style="width:7%">${t("tot")}</th>`:"");
+    }).join("");
+    h+=`<div class="sec">
+      <div class="sech">
+        <input class="name" ${X} value="${esc(s.name)}" oninput="this.value=this.value.toUpperCase();setS(${si},'name',this.value)">
+        <span class="mult${m?"":" one"}" title="${t("multTip")}">${t("mult")}<input ${X} type="number" min="1" value="${s.mult}" onchange="setS(${si},'mult',Math.max(1,+this.value||1));later()"></span>
+        ${ro()?"":`<span class="act">
+          <button class="ib" title="${t("up")}" onclick="mvSec(${si},-1)">↑</button>
+          <button class="ib" title="${t("down")}" onclick="mvSec(${si},1)">↓</button>
+          <button class="ib" title="${t("dup")}" onclick="dupSec(${si})">⧉</button>
+          <button class="ib" title="${t("del2")}" onclick="delSec(${si})">✕</button></span>`}
+      </div>
+      <table><thead><tr>${ths}${ro()?"":`<th class="addc noprint"><button title="${t("addCol")}" onclick="addCol()">+</button></th>`}</tr></thead><tbody>`;
+    s.rows.forEach((r,ri)=>{
+      const tds=D.columns.map(c=>{
+        const v=r.c[c.id]??"";
+        if(c.id==="model"){
+          const unk=String(v).trim()&&!findLib(v);
+          return `<td><div style="display:flex;align-items:center"><input ${X} list="bank" value="${esc(v)}" placeholder="${t("searchM")}" oninput="setC(${si},${ri},'model',this.value)" onchange="setC(${si},${ri},'model',this.value);later()">${unk&&!ro()?`<span class="new noprint" title="${t("isNewTip")}" onclick="quickAdd('${esc(v).replace(/'/g,"\\'")}')">${t("isNew")}</span>`:""}</div></td>`;
+        }
+        if(c.id==="qty") return `<td class="q"><input ${X} value="${esc(v)}" placeholder="0" oninput="setC(${si},${ri},'qty',this.value);updTotals()"></td>`+(m?`<td class="tq" data-tq="${si}-${ri}">${lineTotal(s,r)}</td>`:"");
+        const ph=c.id==="pos"?` placeholder="${t("posPh")}"`:"";
+        const li=c.id==="ctl"?` list="ctl"`:"";
+        return `<td><input ${X}${li}${ph} value="${esc(v)}" oninput="setC(${si},${ri},'${c.id}',this.value)"></td>`;
+      }).join("");
+      h+=`<tr>${tds}${ro()?"":`<td class="noprint"><span class="act">
+          <button class="ib" title="${t("up")}" onclick="mvRow(${si},${ri},-1)">↑</button>
+          <button class="ib" title="${t("down")}" onclick="mvRow(${si},${ri},1)">↓</button>
+          <button class="ib" title="${t("dup")}" onclick="dupRow(${si},${ri})">⧉</button>
+          <button class="ib" title="${t("del2")}" onclick="delRow(${si},${ri})">✕</button></span></td>`}</tr>`;
+    });
+    h+=`</tbody></table>${ro()?"":`<button class="add" onclick="addRow(${si})">${t("addRow")}</button>`}</div>`;
+  });
+  h+=`${ro()?"":`<button class="addsec" onclick="addSec()">${t("addSec")}</button>`}
+    <div class="total"><h4>${t("total")}</h4><div id="totBox"></div></div>
+    <div class="foot"><span>${esc(D.show)}${D.location?" — "+esc(D.location):""}</span><span>Matiere Noire · 20 rue Saint-Sauveur 75002 Paris</span></div></div>`;
+  $("#edit").innerHTML=h;
+  updTotals(); refreshBar();
+}
+const later=()=>setTimeout(renderEdit,0);
+const lineTotal=(s,r)=>num(r.c.qty)*(s.mult||1);
+function updTotals(){
+  if(!cur||!$("#totBox")) return;
+  const D=cur.data;
+  D.sections.forEach((s,si)=>s.rows.forEach((r,ri)=>{const c=document.querySelector(`[data-tq="${si}-${ri}"]`);if(c)c.textContent=lineTotal(s,r);}));
+  const m=new Map();
+  D.sections.forEach(s=>s.rows.forEach(r=>{
+    const k=String(r.c.model||"").trim(); if(!k) return;
+    const key=norm(k);
+    if(!m.has(key)){const L=findLib(k);m.set(key,{model:L?full(L):k,q:0,ctl:r.c.ctl||"",ty:L?L.ty:"light"});}
+    m.get(key).q+=lineTotal(s,r);
+  }));
+  const rows=[...m.values()], hasCtl=D.columns.some(c=>c.id==="ctl");
+  const block=ty=>{const R=rows.filter(x=>x.ty===ty);if(!R.length)return"";
+    return `<h5>${t(ty)}</h5><table><thead><tr><th>${t("model")}</th><th class="r">${t("qty")}</th>${hasCtl?`<th style="width:30%">${esc(colLabel(D.columns.find(c=>c.id==="ctl")))}</th>`:""}</tr></thead>
+    ${R.map(x=>`<tr><td>${esc(x.model)}</td><td class="n">${x.q}</td>${hasCtl?`<td>${esc(x.ctl)}</td>`:""}</tr>`).join("")}</table>`;};
+  $("#totBox").innerHTML=rows.length?block("light")+block("smoke"):`<p style="color:#999">${t("totEmpty")}</p>`;
+}
+
+/* ----- modifications ----- */
+const S=i=>cur.data.sections[i];
+function setF(k,v){cur.data[k]=v;touch();}
+function togglePM(n,on){const D=cur.data;D.pms=on?[...new Set([...D.pms,n])]:D.pms.filter(x=>x!==n);touch();}
+function setS(i,k,v){S(i)[k]=v;touch();}
+function setC(i,j,k,v){S(i).rows[j].c[k]=v;touch();}
+function addSec(){cur.data.sections.push({id:uid(),name:t("newSec"),mult:1,rows:[blankRow()]});touch();renderEdit();const a=document.querySelectorAll(".sech input.name");a[a.length-1].select();}
+function delSec(i){if(confirm(`${t("confDelSec")} « ${S(i).name} » ?`)){cur.data.sections.splice(i,1);touch();renderEdit();}}
+function dupSec(i){const c=clone(S(i));c.id=uid();c.name+=" "+t("copy");c.rows.forEach(r=>r.id=uid());cur.data.sections.splice(i+1,0,c);touch();renderEdit();}
+function mvSec(i,d){const A=cur.data.sections,j=i+d;if(j<0||j>=A.length)return;[A[i],A[j]]=[A[j],A[i]];touch();renderEdit();}
+function addRow(i){const s=S(i),p=s.rows[s.rows.length-1],r=blankRow();if(p)r.c.ctl=p.c.ctl||"";s.rows.push(r);touch();renderEdit();
+  const tr=document.querySelectorAll("#edit .sec")[i].querySelectorAll("tbody tr");tr[tr.length-1].querySelector("input").focus();}
+function delRow(i,j){S(i).rows.splice(j,1);touch();renderEdit();}
+function dupRow(i,j){const r=clone(S(i).rows[j]);r.id=uid();S(i).rows.splice(j+1,0,r);touch();renderEdit();}
+function mvRow(i,j,d){const R=S(i).rows,k=j+d;if(k<0||k>=R.length)return;[R[j],R[k]]=[R[k],R[j]];touch();renderEdit();}
+function addCol(){
+  const n=prompt(t("colName"),""); if(!n||!n.trim()) return;
+  const C=cur.data.columns, i=C.findIndex(c=>c.id==="ctl");
+  const col={id:"x"+uid(),label:n.trim()};
+  i>=0?C.splice(i,0,col):C.push(col); touch(); renderEdit();
+}
+function delCol(ci){
+  const c=cur.data.columns[ci]; if(c.fixed) return;
+  if(!confirm(t("delColConf",{c:colLabel(c)}))) return;
+  cur.data.columns.splice(ci,1);
+  cur.data.sections.forEach(s=>s.rows.forEach(r=>delete r.c[c.id]));
+  touch(); renderEdit();
+}
+function renCol(ci){
+  if(ro()) return;
+  const c=cur.data.columns[ci], n=prompt(t("rename"),colLabel(c));
+  if(n===null) return; if(n.trim()&&n.trim()!==t(c.k)) c.label=n.trim(); else delete c.label;
+  touch(); renderEdit();
+}
+async function quickAdd(name){
+  const sp=name.indexOf(" "), b=sp>0?name.slice(0,sp):"", m=sp>0?name.slice(sp+1):name;
+  const ty=confirm(t("smokeQ",{m:name}))?"smoke":"light";
+  await api.set(`${ROOT}/library/${uid()}`,{b,m,ty});
+}
+
+/* ═════════════ BIBLIOTHÈQUE ═════════════ */
+function buildBank(){
+  $("#bank").innerHTML=libList().sort((a,b)=>full(a).localeCompare(full(b))).map(x=>`<option value="${esc(full(x))}">${t(x.ty)}</option>`).join("");
+  $("#ctl").innerHTML=CONTROLS.map(c=>`<option value="${c}">`).join("");
+}
+function renderLib(){
+  const opt=sel=>`<option value="light"${sel==="light"?" selected":""}>${t("light")}</option><option value="smoke"${sel==="smoke"?" selected":""}>${t("smoke")}</option>`;
+  const empty=!libList().length;
+  $("#lib").innerHTML=`<h1>${t("libTitle")}</h1><div class="sub">${t("libSub")}</div>
+    ${empty?`<div class="tools"><button onclick="seedLib()">${t("seedBtn")}</button></div>`:""}
+    <div class="lform"><input id="nb" placeholder="${t("brand")}"><input id="nm" placeholder="${t("model")}" onkeydown="if(event.key==='Enter')addModel()">
+      <select id="nt">${opt("light")}</select><button onclick="addModel()">${t("addModel")}</button></div>
+    <div class="tools"><input placeholder="${t("filter")}" value="${esc(libQ)}" oninput="libQ=this.value;renderLibBody()">
+      <select style="width:auto;border:1px solid var(--line);border-radius:5px;padding:5px 8px" onchange="libTy=this.value;renderLibBody()"><option value="">${t("all")}</option>${opt(libTy)}</select>
+      <span class="cnt" id="cnt"></span></div>
+    <table><thead><tr><th style="width:30%">${t("brand")}</th><th>${t("model")}</th><th style="width:18%">${t("type")}</th><th style="width:40px"></th></tr></thead><tbody id="libBody"></tbody></table>`;
+  renderLibBody();
+}
+function renderLibBody(){
+  const all=libList(), L=all.filter(x=>(!libTy||x.ty===libTy)&&(!libQ||norm(full(x)).includes(norm(libQ))))
+    .sort((a,b)=>a.ty.localeCompare(b.ty)||full(a).localeCompare(full(b)));
+  $("#libBody").innerHTML=L.map(x=>`<tr>
+    <td><input value="${esc(x.b)}" onchange="editM('${x.id}','b',this.value)"></td>
+    <td><input value="${esc(x.m)}" onchange="editM('${x.id}','m',this.value)"></td>
+    <td><select onchange="editM('${x.id}','ty',this.value)"><option value="light"${x.ty==="light"?" selected":""}>${t("light")}</option><option value="smoke"${x.ty==="smoke"?" selected":""}>${t("smoke")}</option></select></td>
+    <td><button class="ib" title="${t("del2")}" onclick="delM('${x.id}')">✕</button></td></tr>`).join("");
+  $("#cnt").textContent=`${L.length} / ${all.length} ${t("models")}`;
+}
+async function addModel(){
+  const b=$("#nb").value.trim(), m=$("#nm").value.trim(), ty=$("#nt").value;
+  if(!m) return; if(findLib(`${b} ${m}`)){alert(t("dupM"));return;}
+  await api.set(`${ROOT}/library/${uid()}`,{b,m,ty}); $("#nb").value="";$("#nm").value="";$("#nb").focus();
+}
+function editM(id,k,v){api.set(`${ROOT}/library/${id}/${k}`,v.trim());}
+function delM(id){const x=LIB[id];if(x&&confirm(`${t("confDelM")} ${full(x)} ?`))api.set(`${ROOT}/library/${id}`,null);}
+async function seedLib(){
+  if(!confirm(t("seed",{n:DEFAULT_LIB.length}))) return;
+  const o={}; DEFAULT_LIB.forEach(([b,m,ty],i)=>o["d"+String(i).padStart(3,"0")]={b,m,ty});
+  await api.update(`${ROOT}/library`,o);
+}
+
+boot();
+</script>
+</body>
+</html>
