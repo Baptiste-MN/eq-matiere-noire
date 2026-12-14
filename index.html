@@ -92,6 +92,10 @@
   .total h4{margin:0 0 6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
   .total h5{margin:12px 0 2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
   .total td.n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;width:90px}
+  .meta{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;align-items:center;margin:-10px 0 26px;padding:10px 12px;background:#f6f6f6;border-radius:6px}
+  .meta label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+  .meta input{border:1px solid var(--line);border-radius:4px;padding:5px 8px;background:#fff}
+  .meta .tt{font-weight:600}
   .foot{margin-top:30px;font-size:10px;color:var(--mut);display:flex;justify-content:space-between}
   /* bibliothèque */
   .lform{display:grid;grid-template-columns:1fr 1.4fr 110px auto;gap:8px;padding:10px;background:#f6f6f6;border-radius:6px;margin-bottom:14px}
@@ -102,7 +106,7 @@
   @media print{
     @page{size:A4 portrait;margin:14mm 12mm}
     body{background:#fff}
-    .bar,.act,.add,.addsec,.noprint,.banner,.demo,#home,#lib,th .cx,th.addc{display:none!important}
+    .meta,.bar,.act,.add,.addsec,.noprint,.banner,.demo,#home,#lib,th .cx,th.addc{display:none!important}
     .sheet{box-shadow:none;margin:0;max-width:none;padding:0}
     input,select{border:0!important;-webkit-appearance:none;appearance:none}
     ::placeholder{color:transparent}
@@ -234,7 +238,7 @@ const T = {
   fr:{home:"EQ Lists",lib:"Bibliothèque",save:"Enregistrer",freeze:"Figer en",print:"PDF / Imprimer",draft:"Brouillon",draftTag:"BROUILLON",
       saved:"Enregistré",unsaved:"Modifications non enregistrées",saving:"Enregistrement…",ro:"Lecture seule",
       homeSub:"Les EQ lists sont rattachées aux projets du référentiel. « Enregistrer » sauvegarde le brouillon, « Figer » crée une version qu'on ne peut plus modifier.",
-      newEq:"Nouvelle EQ list",project:"Projet",titre:"Titre",create:"Créer",pickProj:"Choisis un projet du référentiel…",
+      newEq:"Nouvelle EQ list",project:"Projet",titre:"Titre",create:"Créer",pickProj:"Projet du référentiel (facultatif)…",noProjGrp:"Sans projet",docTitle:"Titre",docProj:"Projet",projNone:"Aucun projet — tape un nom pour rattacher",rename:"Renommer",renameQ:"Nouveau titre de l'EQ list :",fillShow:"Remplir aussi Show et Client avec ce projet ?",
       search:"Rechercher un projet ou une EQ list…",open:"Ouvrir",dupl:"Dupliquer",del:"Supprimer",noDocs:"Aucune EQ list pour l'instant.",
       noProj:"Projet introuvable dans le référentiel",by:"par",vers:"version",versN:"versions",
       confDelDoc:"Supprimer définitivement cette EQ list et toutes ses versions ?",dupTo:"Dupliquer vers quel projet ? (nom exact, vide = même projet)",
@@ -243,7 +247,7 @@ const T = {
       model:"Modèle",pos:"Position / Note",qty:"Quantité",tot:"Total",mode:"Mode",ctl:"Contrôle / Logiciel",
       mult:"Nb de modules ×",multTip:"Module répété (ex. 4 tours) : les quantités sont multipliées dans le total",
       addRow:"+ Ajouter une ligne",addSec:"+ Ajouter une section",newSec:"NOUVELLE SECTION",sec1:"SECTION 1",copy:"(COPIE)",
-      addCol:"Ajouter une colonne",colName:"Nom de la nouvelle colonne :",rename:"Renommer la colonne :",delCol:"Supprimer la colonne",
+      addCol:"Ajouter une colonne",colName:"Nom de la nouvelle colonne :",renCol:"Renommer la colonne :",delCol:"Supprimer la colonne",
       delColConf:"Supprimer la colonne « {c} » et son contenu sur toute la fiche ?",renTip:"Double-clic pour renommer",
       total:"Total",light:"Lumière",smoke:"Fumée",totEmpty:"Le total se remplit à mesure que tu ajoutes des modèles.",
       searchM:"Rechercher un modèle…",posPh:"Accroché sur truss…",isNew:"hors biblio",isNewTip:"Absent de la bibliothèque — clic pour l'ajouter",
@@ -261,7 +265,7 @@ const T = {
   en:{home:"EQ Lists",lib:"Library",save:"Save",freeze:"Freeze as",print:"PDF / Print",draft:"Draft",draftTag:"DRAFT",
       saved:"Saved",unsaved:"Unsaved changes",saving:"Saving…",ro:"Read only",
       homeSub:"EQ lists are linked to projects in the referentiel. “Save” stores the draft, “Freeze” creates a locked version.",
-      newEq:"New EQ list",project:"Project",titre:"Title",create:"Create",pickProj:"Pick a project from the referentiel…",
+      newEq:"New EQ list",project:"Project",titre:"Title",create:"Create",pickProj:"Referentiel project (optional)…",noProjGrp:"No project",docTitle:"Title",docProj:"Project",projNone:"No project — type a name to link one",rename:"Rename",renameQ:"New EQ list title:",fillShow:"Also fill Show and Client from this project?",
       search:"Search a project or EQ list…",open:"Open",dupl:"Duplicate",del:"Delete",noDocs:"No EQ list yet.",
       noProj:"Project not found in the referentiel",by:"by",vers:"version",versN:"versions",
       confDelDoc:"Permanently delete this EQ list and all its versions?",dupTo:"Duplicate to which project? (exact name, empty = same project)",
@@ -270,7 +274,7 @@ const T = {
       model:"Model",pos:"Position / Note",qty:"Quantity",tot:"Total",mode:"Mode",ctl:"Control / Software",
       mult:"Modules ×",multTip:"Repeated module (e.g. 4 towers): quantities are multiplied in the total",
       addRow:"+ Add a line",addSec:"+ Add a section",newSec:"NEW SECTION",sec1:"SECTION 1",copy:"(COPY)",
-      addCol:"Add a column",colName:"New column name:",rename:"Rename column:",delCol:"Delete column",
+      addCol:"Add a column",colName:"New column name:",renCol:"Rename column:",delCol:"Delete column",
       delColConf:"Delete column “{c}” and its content across the whole sheet?",renTip:"Double-click to rename",
       total:"Total",light:"Lights",smoke:"Smoke",totEmpty:"The total fills in as you add models.",
       searchM:"Search a model…",posPh:"Rigged on a truss…",isNew:"not in library",isNewTip:"Not in the library — click to add it",
@@ -365,6 +369,7 @@ let PROJECTS={}, LIB={}, DOCS={}, CTRL={};
 let view="home", cur=null;   // cur = {id, meta, data, ver:null|n, dirty, baseUpdatedAt}
 let homeQ="", libQ="", libTy="";
 
+const crumbTxt = () => `${cur.meta.projectNom||t("noProjGrp")} · ${cur.meta.titre||""}`;
 const full = x => `${x.b||""} ${x.m||""}`.trim();
 const ctrlList = () => Object.entries(CTRL).map(([id,x])=>({id,...x})).filter(x=>x.n).sort((a,b)=>a.n.localeCompare(b.n));
 const libList = () => Object.entries(LIB).map(([id,x])=>({id,...x}));
@@ -401,7 +406,7 @@ function go(v){
   document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.v===v||(v==="edit"&&b.dataset.v==="home")));
   ["home","edit","lib"].forEach(x=>$("#"+x).hidden=x!==v);
   $("#edBtns").hidden=v!=="edit";
-  $("#crumb").textContent=v==="edit"&&cur?`${cur.meta.projectNom} · ${cur.meta.titre}`:"";
+  $("#crumb").textContent=v==="edit"&&cur?crumbTxt():"";
   ({home:renderHome,edit:renderEdit,lib:renderLib})[v]();
 }
 
@@ -452,14 +457,15 @@ function renderHomeList(groups,keys){
   if(!keys.length){$("#homeList").innerHTML=`<div class="empty">${t("noDocs")}</div>`;return;}
   $("#homeList").innerHTML=keys.map(k=>{
     const p=PROJECTS[k]; const any=groups[k][0][1];
-    const name=p?p.nom:(any.projectNom||"?");
-    return `<div class="pgrp"><h3>${esc(name)} <small>${p?esc(p.client||""):t("noProj")}</small>${p&&p.statut?`<span class="st">${esc(p.statut)}</span>`:""}</h3>`+
+    const none=k==="_";
+    const name=none?t("noProjGrp"):p?p.nom:(any.projectNom||"?");
+    return `<div class="pgrp"><h3>${esc(name)} <small>${none?"":p?esc(p.client||""):t("noProj")}</small>${p&&p.statut?`<span class="st">${esc(p.statut)}</span>`:""}</h3>`+
       groups[k].sort((a,b)=>(b[1].updatedAt||0)-(a[1].updatedAt||0)).map(([id,d])=>{
         const n=d.nVersions||0;
         return `<div class="dl"><div><div class="t" onclick="openDoc('${id}')">${esc(d.titre||"EQ LIST")}</div></div>
           <div class="m">${n?"V"+n:"—"}${n>1?` · ${n} ${t("versN")}`:""}</div>
           <div class="m">${fmtD(d.updatedAt)} ${d.updatedBy?t("by")+" "+esc(who(d.updatedBy)):""}</div>
-          <div class="b"><button class="lt" onclick="openDoc('${id}')">${t("open")}</button><button class="lt" onclick="dupDoc('${id}')">${t("dupl")}</button><button class="lt" onclick="delDoc('${id}')">✕</button></div></div>`;
+          <div class="b"><button class="lt" onclick="openDoc('${id}')">${t("open")}</button><button class="lt" onclick="renameDoc('${id}')">${t("rename")}</button><button class="lt" onclick="dupDoc('${id}')">${t("dupl")}</button><button class="lt" onclick="delDoc('${id}')">✕</button></div></div>`;
       }).join("")+`</div>`;
   }).join("");
 }
@@ -469,20 +475,38 @@ function blankData(p){
 }
 const blankRow = () => ({id:uid(),c:{ctl:DEFAULT_CTL_VALUE}});
 async function createDoc(){
-  const pr=projFromLabel($("#nProj").value); if(!pr){alert(t("projUnknown"));return;}
-  const [pid,p]=pr, id=uid(), now=Date.now();
-  const doc={projectId:pid,projectNom:p.nom,titre:($("#nTitre").value||"EQ LIST").trim(),createdAt:now,createdBy:USER,updatedAt:now,updatedBy:USER,nVersions:0,draft:blankData(p)};
+  const raw=$("#nProj").value.trim(), pr=raw?projFromLabel(raw):null;
+  if(raw&&!pr){alert(t("projUnknown"));return;}
+  const [pid,p]=pr||[null,null], id=uid(), now=Date.now();
+  const doc={projectId:pid,projectNom:p?p.nom:"",titre:($("#nTitre").value||"EQ LIST").trim(),createdAt:now,createdBy:USER,updatedAt:now,updatedBy:USER,nVersions:0,draft:blankData(p)};
   await api.set(`${ROOT}/docs/${id}`,doc);
   openDoc(id);
 }
 async function dupDoc(id){
   const d=DOCS[id]; if(!d) return;
   const ans=prompt(t("dupTo"),""); if(ans===null) return;
-  let pid=d.projectId, pnom=d.projectNom, data=clone(d.draft);
+  let pid=d.projectId||null, pnom=d.projectNom||"", data=clone(d.draft);
   if(ans.trim()){const pr=projFromLabel(ans);if(!pr){alert(t("projUnknown"));return;}[pid]=pr;pnom=pr[1].nom;data.show=pr[1].nom;data.client=pr[1].client||"";}
   data.version="";
   const nid=uid(),now=Date.now();
   await api.set(`${ROOT}/docs/${nid}`,{projectId:pid,projectNom:pnom,titre:d.titre+(ans.trim()?"":" "+t("copy")),createdAt:now,createdBy:USER,updatedAt:now,updatedBy:USER,nVersions:0,draft:data});
+}
+async function renameDoc(id){
+  const d=DOCS[id]; if(!d) return;
+  const n=prompt(t("renameQ"),d.titre||""); if(n===null||!n.trim()) return;
+  await api.update(`${ROOT}/docs/${id}`,{titre:n.trim().slice(0,200)});
+}
+async function setDocTitle(v){
+  v=v.trim(); if(!cur||!v){renderEdit();return;}
+  await api.update(`${ROOT}/docs/${cur.id}`,{titre:v.slice(0,200)});
+}
+async function setDocProject(v){
+  if(!cur) return;
+  const raw=v.trim(); let pid=null,pnom="";
+  if(raw){const pr=projFromLabel(raw); if(!pr){alert(t("projUnknown"));renderEdit();return;} [pid]=pr; pnom=pr[1].nom;
+    if(!ro()&&(cur.data.show||cur.data.client)!==undefined&&confirm(t("fillShow"))){cur.data.show=pr[1].nom;cur.data.client=pr[1].client||"";touch();}}
+  await api.update(`${ROOT}/docs/${cur.id}`,{projectId:pid,projectNom:pnom});
+  renderEdit();
 }
 async function delDoc(id){ if(confirm(t("confDelDoc"))) await api.set(`${ROOT}/docs/${id}`,null); }
 
@@ -530,7 +554,7 @@ function refreshBar(){
   const st=$("#stat");
   st.className="stat"+(cur.dirty?" dirty":"");
   st.textContent=ro()?t("ro"):cur.dirty?t("unsaved"):`${t("saved")} · ${fmtD(cur.meta.updatedAt)}${cur.meta.updatedBy?" · "+who(cur.meta.updatedBy):""}`;
-  $("#crumb").textContent=`${cur.meta.projectNom} · ${cur.meta.titre}`;
+  $("#crumb").textContent=crumbTxt();
 }
 
 async function saveDraft(force){
@@ -573,7 +597,13 @@ function renderEdit(){
   if(!cur) return;
   const D=cur.data, X=dis();
   const pmBoxes=PMS.map(([n,p])=>`<label><input type="checkbox" ${X} ${D.pms.includes(n)?"checked":""} onchange="togglePM('${n}',this.checked)">${n} (${p})</label>`).join("");
-  let h=`<div class="${ro()?"ro":""}">
+  const P=cur.meta.projectId?PROJECTS[cur.meta.projectId]:null;
+  const pv=P?projLabel(cur.meta.projectId,P):(cur.meta.projectNom||"");
+  let h=`<div class="meta">
+    <label>${t("docTitle")}</label><input class="tt" value="${esc(cur.meta.titre)}" onchange="setDocTitle(this.value)">
+    <label>${t("docProj")}</label><input list="projs" value="${esc(pv)}" placeholder="${t("projNone")}" onchange="setDocProject(this.value)">
+  </div>
+  <div class="${ro()?"ro":""}">
   <div class="head">
     <div class="ttl"><h2>${t("eqTitle")} <span style="font-weight:400" id="verLbl">${esc(verLabel())}</span></h2><div class="brand">Matiere Noire</div></div>
     <div class="kv"><label>${t("show")}</label><input ${X} value="${esc(D.show)}" oninput="setF('show',this.value)"></div>
@@ -678,7 +708,7 @@ function delCol(ci){
 }
 function renCol(ci){
   if(ro()) return;
-  const c=cur.data.columns[ci], n=prompt(t("rename"),colLabel(c));
+  const c=cur.data.columns[ci], n=prompt(t("renCol"),colLabel(c));
   if(n===null) return; if(n.trim()&&n.trim()!==t(c.k)) c.label=n.trim(); else delete c.label;
   touch(); renderEdit();
 }
